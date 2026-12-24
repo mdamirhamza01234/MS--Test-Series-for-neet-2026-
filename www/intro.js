@@ -118,8 +118,9 @@ function begin(){
     if(t<4) raf=requestAnimationFrame(loop); else end();
   });
 }
-if(document.fonts&&document.fonts.load) document.fonts.load('italic 900 100px Montserrat').then(begin,begin);
-setTimeout(begin,400);
+try{ draw(0); }catch(e){}   // first frame at once, so no empty screen
+if(document.fonts&&document.fonts.load) document.fonts.load('italic 900 100px Montserrat').catch(function(){});
+begin();
 setTimeout(end,6000);
 }catch(e){ end(); }
 })();

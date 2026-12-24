@@ -270,6 +270,31 @@
   .toast{position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); opacity:0; z-index:3000000000; background:#0F1530; border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:10px 18px; font-size:13.5px; font-weight:600; pointer-events:none; transition:all .22s ease; white-space:nowrap;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
+  /* ---------- assistant screen ---------- */
+  .aiview .ai-bar{border:0; background:transparent;}
+  .ai-ttl b{display:flex; align-items:center; justify-content:center; gap:10px; font-size:20px; color:#5CC8FF;}
+  .ai-ttl b svg{width:24px; height:24px; fill:none; stroke:#22C7D8; stroke-width:2; stroke-linejoin:round;}
+  .ai-scope{display:flex; gap:10px; padding:4px 14px 8px; max-width:760px; width:100%; margin:0 auto;}
+  .pill2{flex:1; min-width:0; display:flex; align-items:center; gap:9px; padding:12px 14px; border-radius:16px; border:1px solid var(--card-line); background:rgba(255,255,255,.05); color:var(--ink-soft); font-size:13.5px; font-weight:600; cursor:pointer; margin:0;}
+  .pill2 span{flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pill2::after{content:"▾";}
+  .welcome{margin:auto 0; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;}
+  .welcome h2{margin:0; font-size:40px; font-weight:500; background:linear-gradient(90deg,#8CCBFF,#22D3EE); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .welcome p{margin:0 0 14px; color:var(--ink-soft); line-height:1.6; max-width:320px;}
+  .welcome button{border:1px solid var(--card-line); background:rgba(255,255,255,.06); border-radius:999px; padding:12px 20px; font-size:14px; cursor:pointer;}
+  .composer{border:0; background:transparent;}
+  .cbox{border:1px solid var(--card-line); border-radius:28px; background:#111C3D; padding:8px 14px 12px;}
+  .cbox textarea{display:block; width:100%; max-height:120px; resize:none; background:transparent; border:0; outline:none; color:var(--ink); font:16px/1.4 var(--sans); padding:10px 4px;}
+  .crow2{display:flex; justify-content:space-between; align-items:center;}
+  .plus,.sendb{width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; border:1px solid var(--line); background:transparent;}
+  .plus svg{width:22px; height:22px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round;}
+  .sendb{border:0; background:linear-gradient(135deg,#3b82f6,#22D3EE);} .sendb svg{width:22px; height:22px; fill:#fff;} .sendb:disabled{opacity:.45;}
+  .pick{position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center;}
+  .pk{width:min(100%,560px); max-height:75vh; overflow-y:auto; background:#0D1A45; border-radius:22px 22px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom));}
+  .pk b{display:block; margin-bottom:10px; font-size:16px;}
+  .pk button{display:block; width:100%; text-align:left; margin-top:8px; padding:13px 14px; border-radius:14px; border:1px solid var(--card-line); background:rgba(255,255,255,.05); font-size:14.5px; cursor:pointer;}
+  .pk button.on{border-color:#22C7D8; background:rgba(34,199,216,.14);}
+
   /* ---------- logo, countdown, intro ---------- */
   .brand-mark{background:url(logo.png) center/cover; width:38px; height:38px; box-shadow:0 0 0 1px rgba(255,201,60,.5);}
   header.hero-h{padding-top:20px;}
@@ -369,18 +394,25 @@
 <section class="aiview" id="aiView" hidden>
   <div class="ai-bar">
     <button class="ib" id="aiBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-    <div class="ai-ttl"><b>MS AI</b><div class="ai-st" id="aiStatus"><i></i><span>…</span></div></div>
+    <div class="ai-ttl"><b><svg viewBox="0 0 24 24"><path d="M4 4h12v10H9l-5 4z"/><path d="M20 8v11l-4-3h-6"/></svg>MS Assistant</b></div>
     <button class="ib" id="aiSettings" aria-label="AI settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-    <button class="ib" id="aiClear" aria-label="Clear chat"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    <button class="ib" id="aiClear" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg></button>
+  </div>
+  <div class="ai-scope">
+    <button type="button" class="pill2 ai-st" id="aiStatus"><i></i><span>…</span></button>
+    <button type="button" class="pill2" id="aiScope"><span>All tests</span></button>
   </div>
   <div id="chat"></div>
   <form class="composer" id="composer" autocomplete="off">
     <div id="aiPrev" hidden></div>
-    <div class="crow">
-      <button class="ib" id="aiAttach" type="button" aria-label="Attach photo"><svg viewBox="0 0 24 24"><path d="M21.4 11.1l-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg></button>
-      <input type="file" id="aiFile" accept="image/*" hidden>
-      <textarea id="aiInput" rows="1" placeholder="Koi bhi sawal pucho… (photo bhi bhej sakte ho)"></textarea>
-      <button class="ib" id="aiSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+    <div class="cbox">
+      <textarea id="aiInput" rows="1" placeholder="Type prompt…"></textarea>
+      <div class="crow2">
+        <button class="plus" id="aiAttach" type="button" aria-label="Add camera or gallery photo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <input type="file" id="aiFile" accept="image/*" hidden>
+        <input type="file" id="aiCam" accept="image/*" capture="environment" hidden>
+        <button class="sendb" id="aiSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M3.4 20.4l17.4-8.4L3.4 3.6 3.3 10l12.5 2-12.5 2z"/></svg></button>
+      </div>
     </div>
   </form>
 </section>
@@ -418,6 +450,8 @@
 </div>
 
 <button type="button" class="aifab" id="aiFab" aria-label="Ask AI"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></button>
+
+<div class="pick" id="pick" hidden><div class="pk"><b id="pkT"></b><div id="pkL"></div></div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -696,13 +730,13 @@ function addMsg(role, text, m){
   chatEl.appendChild(d); return d;
 }
 function welcome(){
-  addMsg('ai', 'Namaste! Main **MS AI** hun, tumhara NEET tutor. Physics, Chemistry, Botany, Zoology ka koi bhi sawal pucho, ya kisi question ki **photo** bhejo. Formulas aur reactions proper math mein dikhenge, jaise $v = u + at$ aur $\\ce{2H2 + O2 -> 2H2O}$.');
-  const wrap = document.createElement('div'); wrap.className = 'suggest'; wrap.id = 'suggest';
-  ['Newton ke teeno laws samjhao', 'Mole concept ke important formulas', 'Photosynthesis ka diagram banao', 'Projectile motion ka range formula derive karo'].forEach(t => {
+  const w = document.createElement('div'); w.className = 'welcome'; w.id = 'suggest';
+  w.innerHTML = '<h2>MS Assistant</h2><p>Milestone tests ke kisi bhi topic ya question ke baare mein pucho. Main step by step samjhaunga.</p>';
+  ['Kinematics ke important formulas', 'Newton ke teeno laws samjhao', 'Cell cycle ke phases samjhao', 'IUPAC naming ke rules'].forEach(t => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
-    b.addEventListener('click', () => { aiInput.value = t; askAI(); }); wrap.appendChild(b);
+    b.addEventListener('click', () => { aiInput.value = t; askAI(); }); w.appendChild(b);
   });
-  chatEl.appendChild(wrap);
+  chatEl.appendChild(w);
 }
 function renderChat(){
   chatEl.innerHTML = '';
@@ -712,29 +746,52 @@ function renderChat(){
 }
 async function updateStatus(){
   const st = await MSAI.statusInfo(), el = $('aiStatus');
-  el.className = 'ai-st' + (st.on ? ' on' : ''); el.lastChild.textContent = st.text;
+  el.className = 'pill2 ai-st' + (st.on ? ' on' : ''); el.querySelector('span').textContent = st.text;
 }
 let aiRendered = false;
 function aiShown(){ if(!aiRendered){ aiRendered = true; renderChat(); } updateStatus(); setTimeout(scrollEnd, 30); }
 window.addEventListener('online', updateStatus); window.addEventListener('offline', updateStatus);
 
-function attReset(){ pend = null; $('aiPrev').hidden = true; $('aiPrev').innerHTML = ''; $('aiFile').value = ''; }
-$('aiAttach').addEventListener('click', () => $('aiFile').click());
-$('aiFile').addEventListener('change', async function(){
+function attReset(){ pend = null; $('aiPrev').hidden = true; $('aiPrev').innerHTML = ''; $('aiFile').value = ''; $('aiCam').value = ''; }
+function pickList(title, items){
+  $('pkT').textContent = title; $('pkL').innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = it[0]; if(it[2]) b.className = 'on';
+    b.onclick = () => { $('pick').hidden = true; it[1](); }; $('pkL').appendChild(b);
+  });
+  $('pick').hidden = false;
+}
+$('pick').addEventListener('click', e => { if(e.target === $('pick')) $('pick').hidden = true; });
+$('aiAttach').addEventListener('click', () => pickList('Photo jodo', [['📷  Camera', () => $('aiCam').click()], ['🖼  Gallery', () => $('aiFile').click()]]));
+let scope = 0;   // 0 = all tests
+$('aiScope').addEventListener('click', () => {
+  const set = n => { scope = n; $('aiScope').firstChild.textContent = n ? testName(n) : 'All tests'; };
+  pickList('Test chuno', [['All tests', () => set(0), !scope]].concat(Object.keys(SYL).map(Number).map(n => [testName(n), () => set(n), scope === n])));
+});
+$('aiStatus').addEventListener('click', async () => {
+  const s = MSAI.settings(), have = await MSAI.downloaded();
+  const mode = (m, id) => { MSAI.saveSettings({ mode:m, key:s.key }); if(id) MSAI.setActive(id); updateStatus(); };
+  pickList('AI model', [['Auto (online → Gemini, offline → phone)', () => mode('auto'), s.mode === 'auto'], ['Gemini · online', () => mode('gemini'), s.mode === 'gemini']]
+    .concat(have.map(m => [m.name + ' · offline', () => mode('device', m.id), s.mode === 'device' && MSAI.activeId() === m.id]))
+    .concat([['⬇  Offline model download karo', () => MSAI.openSettings(updateStatus)]]));
+});
+async function onPhoto(){
   const f = this.files && this.files[0]; if(!f) return;
   try {
     pend = await MSAI.imageFromFile(f, 1400);
     const p = $('aiPrev'); p.innerHTML = '<img alt="" src="' + pend.url + '"><span>Photo ready. Ab sawal likho (ya seedha bhejo).</span><button type="button" aria-label="Hatao">&#10005;</button>'; p.hidden = false;
     p.querySelector('button').onclick = attReset; aiInput.focus();
   } catch(e){ attReset(); toast(e && e.message ? e.message : 'Photo nahi khuli'); }
-});
+}
+$('aiFile').addEventListener('change', onPhoto);
+$('aiCam').addEventListener('change', onPhoto);
 
 async function askAI(){
   let q = aiInput.value.trim(); if((!q && !pend) || aiBusy) return;
   const im = pend; if(!q) q = 'Is photo mein jo question / diagram / notes hain unhe padh kar step by step samjhao ya solve karo.';
   attReset();
   const sg = $('suggest'); if(sg) sg.remove();
-  aiInput.value = ''; aiInput.style.height = '46px';
+  aiInput.value = ''; aiInput.style.height = 'auto';
   chat.push({ role:'user', text:q }); const ub = addMsg('user', q);
   if(im){ const ti = new Image(); ti.src = im.url; ti.className = 'uimg'; ub.insertBefore(ti, ub.firstChild); }
   aiBusy = true; aiSend.disabled = true;
@@ -745,8 +802,8 @@ async function askAI(){
     const past = chat.slice(0, -1).filter(m => !m.err);
     const r = await MSAI.run({
       q, img: im, past,
-      sys: 'The student is chatting from the home screen of the MS Test Series app (KPM Milestone NEET dropper tests). They may ask any NEET Physics / Chemistry / Botany / Zoology doubt, or send a photo of a question.' + (im ? ' A photo is attached: if it contains a question, first write the question in one line, then solve it step by step with the correct NCERT/NEET method and a clear final answer. If it is a diagram, identify and explain it and label its parts.' : ''),
-      ctx: '',
+      sys: 'The student is chatting from the home screen of the MS Test Series app (KPM Milestone NEET dropper tests). They may ask any NEET Physics / Chemistry / Botany / Zoology doubt, or send a photo of a question.' + (scope ? ' The student has selected ' + testName(scope) + '. Its syllabus: ' + SYL[scope].map(x => x.join(': ')).join('; ') + '.' : '') + (im ? ' A photo is attached: if it contains a question, first write the question in one line, then solve it step by step with the correct NCERT/NEET method and a clear final answer. If it is a diagram, identify and explain it and label its parts.' : ''),
+      ctx: scope ? SYL[scope].map(x => x.join(': ')).join('; ') : '',
       onText: t => { bub.innerHTML = MSAI.md(t); scrollEnd(); },
       onStage: t => { bub.innerHTML = '<span style="color:var(--ink-soft)">' + esc(t) + '</span>'; }
     });
@@ -795,7 +852,8 @@ renderRecords();
 <script>
 /* a different motivational quote every time the app is opened */
 (function(){
-  var Q=[["मैदान में हारा हुआ इंसान फिर से जीत सकता है, लेकिन मन से हारा हुआ इंसान कभी नहीं जीत सकता।", ""], ["अगर आप कुछ ऐसा पाना चाहते हैं जो आपने पहले कभी नहीं पाया, तो आपको कुछ ऐसा करना होगा जो आपने पहले कभी नहीं किया।", ""], ["लक्ष्य बड़ा है तो संघर्ष भी बड़ा होगा, पर याद रखना जब जीत होगी तो शोर भी उतना ही बड़ा होगा।", ""], ["जीतने का असली मज़ा तब है, जब सब आपके हारने का इंतज़ार कर रहे हों। उठो, लड़ो और साबित करो!", ""], ["किस्मत की लकीरें भी रास्ता बदल देती हैं, जब आपके इरादों में जिद और मेहनत का खून दौड़ता है।", ""], ["आज का संघर्ष कल की सफलता की कहानी लिखेगा; जब लोग आपकी मेहनत पर उंगली उठाएं, तो आप सीधे रिजल्ट से जवाब देना।", ""], ["वक्त से लड़कर जो नसीब बदल दे, इंसान वही जो अपनी तकदीर बदल दे; कल क्या होगा कभी मत सोचो, क्या पता कल वक्त खुद अपनी तस्वीर बदल दे।", ""], ["मेहनत इतनी खामोशी से करो, कि सफलता शोर मचा दे।", ""], ["जब भी थकने लगो तो बस एक बार आँखें बंद करके सोचना कि जब नाम के आगे 'Dr.' लगेगा, तो वो पल कैसा होगा।", ""], ["अगर Physics का न्यूमेरिकल उलझा रहा है, तो पैनिक मत होना। गहरी सांस लो; मुश्किल सवाल सिर्फ आपका हौसला चेक करने आते हैं।", ""], ["हर एक सही सवाल आपको आपके सपनों के मेडिकल कॉलेज (AIIMS, MAMC, KGMU) के गेट के और करीब ले जा रहा है।", ""], ["सिर्फ एक टेस्ट आपकी किस्मत तय नहीं कर सकता, लेकिन इस टेस्ट की एक-एक गलती आपको टॉपर बनाने का दम रखती है।", ""], ["डॉक्टर बनने की राह में थकना मना है; जब भी हिम्मत टूटे, अपने माता-पिता की आँखों में छिपे उस गर्व के आंसुओं को याद कर लेना।", ""], ["नींद से इतना भी प्यार न करो कि आपका लक्ष्य सिर्फ एक ख्वाब बनकर रह जाए; जागते रहो, लड़ते रहो, क्योंकि एप्रन पहनने की खुशी इस नींद से हजार गुना बेहतर होगी।", ""], ["रुकना नहीं है तुम्हें, अभी तो पूरा आसमान बाकी है।", ""], ["ठोकरें गिरा नहीं सकतीं, अगर जीतने की जिद हो।", ""], ["सपना तुम्हारा है, तो इसे पूरा भी तुम ही करोगे।", ""], ["जिद जीतो, इतिहास बदलो।", ""], ["चुपचाप मेहनत, सीधा सिलेक्शन।", ""], ["अबकी बार, medical college पार।", ""], ["ख़ुदी को कर बुलंद इतना कि हर तक़दीर से पहले, ख़ुदा बंदे से ख़ुद पूछे बता तेरी रज़ा क्या है।", "अल्लामा इक़बाल"], ["मन के हारे हार है, मन के जीते जीत।", ""], ["रंज से ख़ूगर हुआ इंसाँ तो मिट जाता है रंज, मुश्किलें मुझ पर पड़ीं इतनी कि आसाँ हो गईं।", "मिर्ज़ा ग़ालिब"], ["उठो, जागो और तब तक मत रुको जब तक लक्ष्य की प्राप्ति न हो जाए।", "स्वामी विवेकानंद"]], i=Math.floor(Math.random()*Q.length), last=-1;
+  var Q=[
+    ['ये बुरा वक्त तो बस एक इम्तिहान है तेरे सब्र का, बिखर कर फिर सिमटना ही हुनर है जिंदगी का। तब कहीं कोयले से हीरा निकला करते हैं, राखें की खुद पर हालात जरूर बदल जाते हैं।',''],["मैदान में हारा हुआ इंसान फिर से जीत सकता है, लेकिन मन से हारा हुआ इंसान कभी नहीं जीत सकता।", ""], ["अगर आप कुछ ऐसा पाना चाहते हैं जो आपने पहले कभी नहीं पाया, तो आपको कुछ ऐसा करना होगा जो आपने पहले कभी नहीं किया।", ""], ["लक्ष्य बड़ा है तो संघर्ष भी बड़ा होगा, पर याद रखना जब जीत होगी तो शोर भी उतना ही बड़ा होगा।", ""], ["जीतने का असली मज़ा तब है, जब सब आपके हारने का इंतज़ार कर रहे हों। उठो, लड़ो और साबित करो!", ""], ["किस्मत की लकीरें भी रास्ता बदल देती हैं, जब आपके इरादों में जिद और मेहनत का खून दौड़ता है।", ""], ["आज का संघर्ष कल की सफलता की कहानी लिखेगा; जब लोग आपकी मेहनत पर उंगली उठाएं, तो आप सीधे रिजल्ट से जवाब देना।", ""], ["वक्त से लड़कर जो नसीब बदल दे, इंसान वही जो अपनी तकदीर बदल दे; कल क्या होगा कभी मत सोचो, क्या पता कल वक्त खुद अपनी तस्वीर बदल दे।", ""], ["मेहनत इतनी खामोशी से करो, कि सफलता शोर मचा दे।", ""], ["जब भी थकने लगो तो बस एक बार आँखें बंद करके सोचना कि जब नाम के आगे 'Dr.' लगेगा, तो वो पल कैसा होगा।", ""], ["अगर Physics का न्यूमेरिकल उलझा रहा है, तो पैनिक मत होना। गहरी सांस लो; मुश्किल सवाल सिर्फ आपका हौसला चेक करने आते हैं।", ""], ["हर एक सही सवाल आपको आपके सपनों के मेडिकल कॉलेज (AIIMS, MAMC, KGMU) के गेट के और करीब ले जा रहा है।", ""], ["सिर्फ एक टेस्ट आपकी किस्मत तय नहीं कर सकता, लेकिन इस टेस्ट की एक-एक गलती आपको टॉपर बनाने का दम रखती है।", ""], ["डॉक्टर बनने की राह में थकना मना है; जब भी हिम्मत टूटे, अपने माता-पिता की आँखों में छिपे उस गर्व के आंसुओं को याद कर लेना।", ""], ["नींद से इतना भी प्यार न करो कि आपका लक्ष्य सिर्फ एक ख्वाब बनकर रह जाए; जागते रहो, लड़ते रहो, क्योंकि एप्रन पहनने की खुशी इस नींद से हजार गुना बेहतर होगी।", ""], ["रुकना नहीं है तुम्हें, अभी तो पूरा आसमान बाकी है।", ""], ["ठोकरें गिरा नहीं सकतीं, अगर जीतने की जिद हो।", ""], ["सपना तुम्हारा है, तो इसे पूरा भी तुम ही करोगे।", ""], ["जिद जीतो, इतिहास बदलो।", ""], ["चुपचाप मेहनत, सीधा सिलेक्शन।", ""], ["अबकी बार, medical college पार।", ""], ["ख़ुदी को कर बुलंद इतना कि हर तक़दीर से पहले, ख़ुदा बंदे से ख़ुद पूछे बता तेरी रज़ा क्या है।", "अल्लामा इक़बाल"], ["मन के हारे हार है, मन के जीते जीत।", ""], ["रंज से ख़ूगर हुआ इंसाँ तो मिट जाता है रंज, मुश्किलें मुझ पर पड़ीं इतनी कि आसाँ हो गईं।", "मिर्ज़ा ग़ालिब"], ["उठो, जागो और तब तक मत रुको जब तक लक्ष्य की प्राप्ति न हो जाए।", "स्वामी विवेकानंद"]], i=Math.floor(Math.random()*Q.length), last=-1;
   try{ last=parseInt(localStorage.getItem('mst_quote_i')||'-1',10); }catch(e){}
   if(i===last) i=(i+1)%Q.length;
   try{ localStorage.setItem('mst_quote_i',i); }catch(e){}

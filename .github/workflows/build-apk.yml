@@ -38,6 +38,39 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: No black/coloured screen before the opening animation
+        run: |
+          R=android/app/src/main/res
+          rm -f $R/drawable*/splash.png
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#01082E"/></shape>\n' > $R/drawable/splash.xml
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#00000000"/><size android:width="1dp" android:height="1dp"/></shape>\n' > $R/drawable/splash_empty.xml
+          python3 - <<'PY'
+          p = 'android/app/src/main/res/values/styles.xml'
+          s = open(p).read()
+          navy = '<item name="android:windowBackground">@drawable/splash</item>'
+          extra = ''.join('\n        <item name="%s">%s</item>' % kv for kv in [
+              ('windowSplashScreenBackground', '#01082E'), ('windowSplashScreenAnimatedIcon', '@drawable/splash_empty'),
+              ('postSplashScreenTheme', '@style/AppTheme.NoActionBar'), ('android:windowBackground', '@drawable/splash'),
+              ('android:statusBarColor', '#01082E'), ('android:navigationBarColor', '#01082E')])
+          i = s.index('name="AppTheme.NoActionBarLaunch"'); j = s.index('>', i) + 1; k = s.index('</style>', j)
+          s = s[:j] + extra + '\n    ' + s[k:]
+          i = s.index('name="AppTheme.NoActionBar"'); j = s.index('</style>', i)
+          s = s[:j] + '    ' + navy + '\n    ' + s[j:]
+          open(p, 'w').write(s)
+          print(s)
+          PY
+
+      - name: Add Hugging Face token for offline model download
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -n "$HF_TOKEN" ]; then
+            sed -i "s|var HF_BUILTIN = '';|var HF_BUILTIN = '$HF_TOKEN';|" android/app/src/main/assets/public/ai-core.js
+            grep -c "var HF_BUILTIN = 'hf_" android/app/src/main/assets/public/ai-core.js
+          else
+            echo "::warning::HF_TOKEN secret nahi mila - gated Gemma models download nahi honge"
+          fi
+
       - name: Add native plugins (updater + on-device Gemma)
         run: |
           D=android/app/src/main/java/com/ms/testseries

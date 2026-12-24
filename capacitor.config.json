@@ -2,10 +2,10 @@
   "appId": "com.ms.testseries",
   "appName": "MS Test Series",
   "webDir": "www",
-  "backgroundColor": "#0a0f1e",
+  "backgroundColor": "#01082e",
   "server": { "androidScheme": "https" },
   "android": {
-    "backgroundColor": "#0a0f1e",
+    "backgroundColor": "#01082e",
     "adjustMarginsForEdgeToEdge": "auto"
   }
 }

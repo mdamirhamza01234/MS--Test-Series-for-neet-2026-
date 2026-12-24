@@ -339,19 +339,35 @@
   try { if (W.Capacitor && W.Capacitor.isPluginAvailable && W.Capacitor.isPluginAvailable('Gemma')) G = W.Capacitor.Plugins.Gemma; } catch (e) { G = null; }
   var webLlm = null;
   function uerr(msg) { var e = new Error(msg); e.userMsg = true; return e; }
+  var HF_BUILTIN = ''; /* build workflow fills this from the GitHub secret HF_TOKEN */
+  var MODELS = [
+    { id: 'gemma', name: 'Gemma 3 1B', size: '529 MB', ram: 4, tpl: 'gemma', gated: true, repo: 'litert-community/Gemma3-1B-IT', url: 'https://huggingface.co/litert-community/Gemma3-1B-IT/resolve/main/gemma3-1b-it-int4.task', note: 'Sabse halka aur tez. Recommended.' },
+    { id: 'qwen15', name: 'Qwen 2.5 1.5B', size: '1.6 GB', ram: 6, tpl: 'chatml', gated: false, repo: 'litert-community/Qwen2.5-1.5B-Instruct', url: 'https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task', note: 'Behtar jawab, thoda dheema. Naya option, abhi test nahi hua.' },
+    { id: 'g3n2', name: 'Gemma 3n E2B', size: '3.1 GB', ram: 8, tpl: 'gemma', gated: true, repo: 'google/gemma-3n-E2B-it-litert-preview', url: 'https://huggingface.co/google/gemma-3n-E2B-it-litert-preview/resolve/main/gemma-3n-E2B-it-int4.task', note: 'Zyada smart. Naya option, abhi test nahi hua.' },
+    { id: 'g3n4', name: 'Gemma 3n E4B', size: '4.4 GB', ram: 12, tpl: 'gemma', gated: true, repo: 'google/gemma-3n-E4B-it-litert-preview', url: 'https://huggingface.co/google/gemma-3n-E4B-it-litert-preview/resolve/main/gemma-3n-E4B-it-int4.task', note: 'Sabse smart, bhaari. Naya option, abhi test nahi hua.' }
+  ];
+  function modelOf(id) { return MODELS.filter(function (m) { return m.id === id; })[0] || MODELS[0]; }
+  function activeId() { return modelOf(lsGet('mst_off_model', 'gemma')).id; }
+  function setActive(id) { lsSet('mst_off_model', id); Gemma._nativeLoaded = false; }
+  async function downloaded() {
+    var out = [];
+    if (!G) return out;
+    for (var i = 0; i < MODELS.length; i++) { try { if ((await G.status({ id: MODELS[i].id })).hasModel) out.push(MODELS[i]); } catch (e) {} }
+    return out;
+  }
   var Gemma = {
     native: !!G,
     loaded: function () { return !!webLlm || Gemma._nativeLoaded === true; },
     hasModel: async function () {
-      if (G) { try { return !!(await G.status()).hasModel; } catch (e) { return false; } }
+      if (G) { try { return !!(await G.status({ id: activeId() })).hasModel; } catch (e) { return false; } }
       return !!webLlm;
     },
     /* loads a model that is already saved in the app (native) or already picked (browser) */
     ensure: async function () {
       if (G) {
-        var s = await G.status();
+        var id = activeId(), s = await G.status({ id: id });
         if (!s.hasModel) throw uerr('Gemma model abhi set nahi hai. AI Settings mein "Choose file" se model chuno.');
-        if (!s.loaded) await G.load();
+        if (!s.loaded) await G.load({ id: id });
         Gemma._nativeLoaded = true; return;
       }
       if (!webLlm) throw uerr('Offline Gemma sirf installed app mein chalta hai (ya AI Settings se model load karo).');
@@ -361,9 +377,9 @@
       if (!G) throw uerr('File picker sirf installed app mein hai.');
       var h = await G.addListener('progress', function (p) { if (onProgress) onProgress(p.pct); });
       try { await G.pickModel(); } finally { try { h.remove(); } catch (e) {} }
-      await G.load(); Gemma._nativeLoaded = true;
+      setActive('gemma'); await G.load({ id: 'gemma' }); Gemma._nativeLoaded = true;
     },
-    loadSaved: async function () { if (!G) throw uerr('Saved model sirf installed app mein hota hai.'); await G.load(); Gemma._nativeLoaded = true; },
+    loadSaved: async function () { if (!G) throw uerr('Saved model sirf installed app mein hota hai.'); await G.load({ id: activeId() }); Gemma._nativeLoaded = true; },
     /* browser only: MediaPipe in a WebGPU browser */
     loadWeb: async function (source) {
       if (!('gpu' in navigator)) throw uerr('Is browser/WebView mein WebGPU nahi hai, isliye on-device AI nahi chalega.');
@@ -377,7 +393,7 @@
       webLlm = await mod.LlmInference.createFromOptions(fileset, { baseOptions: base, maxTokens: 2048, topK: 40, temperature: 0.5, randomSeed: 101 });
     },
     generate: async function (prompt, onText) {
-      var clean = function (t) { return fixMath(String(t || '').replace(/<end_of_turn>[\s\S]*$/, '').trim()); };
+      var clean = function (t) { return fixMath(String(t || '').replace(/(<end_of_turn>|<\|im_end\|>)[\s\S]*$/, '').trim()); };
       if (G) { var r = await G.generate({ prompt: prompt }); var out = clean(r.text); if (onText) onText(out); return out; }
       var full = '';
       await webLlm.generateResponse(prompt, function (part) { full += part; if (onText) onText(clean(full)); });
@@ -396,6 +412,7 @@
   var G_RULES = 'You are MS AI, a NEET tutor (Physics, Chemistry, Biology). Answer in simple English or the student\'s language, short and correct. Use only standard textbook formulas; never invent numbers. ' +
     'Write every formula inside dollar signs like $v = u + at$ or $F = \\frac{G m_1 m_2}{r^2}$, and chemistry like $\\ce{H2O}$ or $\\ce{2H2 + O2 -> 2H2O}$. Use bullet points starting with "- ". For an MCQ start with "Answer: (option number)". If asked for a diagram, give a short numbered flow instead of drawing.';
   function gemmaPrompt(ctx, q) {
+    if (modelOf(activeId()).tpl === 'chatml') return '<|im_start|>system\n' + G_RULES + (ctx ? '\n\nCONTEXT:\n' + ctx : '') + '<|im_end|>\n<|im_start|>user\n' + q + '<|im_end|>\n<|im_start|>assistant\n';
     return '<start_of_turn>user\n' + G_RULES + (ctx ? '\n\nCONTEXT:\n' + ctx : '') + '\n\nQuestion: ' + q + '<end_of_turn>\n<start_of_turn>model\n';
   }
 
@@ -436,7 +453,7 @@
     await Gemma.ensure();
     var text = await Gemma.generate(gemmaPrompt(o.ctx, o.q), onText);
     if (!text) throw uerr('Khaali jawab aaya.');
-    return { text: text, label: 'Gemma · on-device' };
+    return { text: text, label: modelOf(activeId()).name + ' · on-device' };
   }
 
   /* ================= images ================= */
@@ -491,10 +508,10 @@
   /* ================= status pill + settings sheet (same UI on both screens) ================= */
   async function statusInfo() {
     var S = settings(), online = navigator.onLine !== false, dev = await Gemma.hasModel(), txt, on = false;
-    if (S.mode === 'device') { txt = dev ? 'Gemma · offline ready' : 'Gemma · model not set'; on = dev; }
+    if (S.mode === 'device') { txt = dev ? modelOf(activeId()).name + ' · offline' : 'Offline model not set'; on = dev; }
     else if (S.mode === 'gemini') { txt = S.key ? (online ? 'Gemini · online' : 'Gemini · no internet') : 'Add Gemini key in settings'; on = !!S.key && online; }
     else if (S.key && online) { txt = 'Gemini · online'; on = true; }
-    else if (dev) { txt = 'Gemma · offline'; on = true; }
+    else if (dev) { txt = modelOf(activeId()).name + ' · offline'; on = true; }
     else { txt = S.key ? 'Offline · set up Gemma in settings' : 'Not set up · open settings'; }
     return { text: txt, on: on };
   }
@@ -510,9 +527,12 @@
     '.msai-sheet button{font:inherit;font-weight:700;border-radius:12px;padding:11px 14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#F4F6FB;cursor:pointer}' +
     '.msai-sheet button.go{background:linear-gradient(135deg,#7C5CFA,#5A3DE0);border-color:transparent;color:#fff}.msai-sheet button:disabled{opacity:.45}' +
     '.msai-sheet .st{margin-top:10px;font-size:13px;color:#8D97B8}.msai-sheet .st.ok{color:#3DDC91}.msai-sheet .st.bad{color:#FF6B6B}' +
+    '.msai-sheet .mrow{margin-top:10px;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:14px}.msai-sheet .mrow.act{border-color:#2f9e86}.msai-sheet .mt{display:flex;align-items:center;gap:8px}.msai-sheet .mt span{color:#8D97B8;font-size:13px}.msai-sheet .mt em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:#FFB86B;background:rgba(255,160,60,.16);border-radius:99px;padding:3px 9px}.msai-sheet .mt em.ok{color:#5BE3B0;background:rgba(61,220,145,.15)}.msai-sheet .mrow p{margin:6px 0 0;font-size:13px;color:#8D97B8}' +
+    '.msai-sheet .dl{margin-top:10px}.msai-sheet .dlb{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.msai-sheet .dlb i{display:block;height:100%;width:0;background:#22C7D8}.msai-sheet .dl small{color:#8D97B8}' +
     '.msai-sheet .acts{display:flex;gap:10px;margin-top:18px}.msai-sheet .acts button{flex:1}';
   (document.head || document.documentElement).appendChild(sheetCss);
 
+  var dlBusy = null;
   function openSettings(onDone) {
     var S = settings(), bg = document.createElement('div'); bg.className = 'msai-bg';
     var isApp = Gemma.native;
@@ -521,34 +541,83 @@
       '<p class="hint">Online mein <b>Gemini</b>, offline mein phone par chalne wala <b>Gemma</b>. Key sirf is phone mein save hoti hai.</p>' +
       '<label for="msaiMode">Mode</label><select id="msaiMode"><option value="auto">Auto (online → Gemini, offline → Gemma)</option><option value="gemini">Only Gemini (online)</option><option value="device">Only Gemma (offline)</option></select>' +
       '<label for="msaiKey">Gemini API key</label><div class="pw"><input id="msaiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"><button id="msaiShow" type="button">Show</button></div>' +
-      '<div class="hint" style="margin-top:6px">Free key: aistudio.google.com/apikey</div>' +
-      '<div class="box"><h4>Offline Gemma 3 1B</h4><div class="hint" id="msaiGHint" style="margin:0">' +
-      (isApp ? 'Gemma 3 1B <b>.task</b> file (~528 MB) <b>Choose model file</b> se ek baar chuno. App use apne andar copy karke hamesha yaad rakhegi, phir bina internet ke chalega.' :
-        'Browser mein Gemma ke liye WebGPU chahiye. Pakka offline AI ke liye APK app use karo.') +
-      '</div><div class="row">' +
-      (isApp ? '<button id="msaiPick" type="button">Choose model file…</button><button id="msaiLoad" type="button">Load saved model</button>' :
-        '<button id="msaiPickW" type="button">Choose file…</button><button id="msaiLoadW" type="button">Load from models/</button><input id="msaiFile" type="file" accept=".task,.bin,.litertlm" hidden>') +
-      '</div><div class="st" id="msaiSt">…</div></div>' +
+      '<div class="hint" style="margin-top:8px"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#22C7D8;font-weight:700">&#128273; Free Gemini API key yahan se lo (Google AI Studio) &rarr;</a></div>' +
+      '<div class="box"><h4>&#128241; Offline AI model</h4><div class="hint" style="margin:0">' +
+      (isApp ? 'Ek baar download karo, phir internet ke bina chalega. Apne phone ki RAM ke hisaab se model chuno.' : 'Model download sirf Android app mein hota hai.') +
+      '</div><div class="hint" id="msaiRam" style="margin:8px 0 0"></div><div id="msaiList"></div><div class="dl" id="msaiDl" hidden><div class="dlb"><i></i></div><small></small></div><div class="row">' +
+      (isApp ? '<button id="msaiPick" type="button">Ya model file chuno…</button>' :
+        '<button id="msaiPickW" type="button">Choose file…</button><input id="msaiFile" type="file" accept=".task,.bin,.litertlm" hidden>') +
+      '</div><div class="st" id="msaiSt"></div></div>' +
       '<div class="acts"><button id="msaiClose" type="button">Close</button><button id="msaiSave" class="go" type="button">Save</button></div></div>';
     document.body.appendChild(bg);
     var $ = function (id) { return bg.querySelector('#' + id); };
     function say(t, cls) { var e = $('msaiSt'); e.textContent = t; e.className = 'st' + (cls ? ' ' + cls : ''); }
-    function lock(b) { ['msaiPick', 'msaiLoad', 'msaiPickW', 'msaiLoadW'].forEach(function (id) { var e = $(id); if (e) e.disabled = b; }); }
     $('msaiMode').value = S.mode; $('msaiKey').value = S.key;
     function close() { if (bg.parentNode) bg.parentNode.removeChild(bg); if (onDone) onDone(); }
     $('msaiClose').onclick = close;
     bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
     $('msaiShow').onclick = function () { var f = $('msaiKey'), sh = f.type === 'password'; f.type = sh ? 'text' : 'password'; this.textContent = sh ? 'Hide' : 'Show'; };
     $('msaiSave').onclick = function () { saveSettings({ mode: $('msaiMode').value, key: $('msaiKey').value }); chainMem = null; close(); };
-    Gemma.hasModel().then(function (h) { say(h ? (Gemma.loaded() ? 'Gemma ready ✓' : 'Saved model mila ✓ (pehle sawal par load hoga)') : 'Model abhi set nahi hai.', h ? 'ok' : ''); });
-    function guard(fn) { lock(true); fn().then(function () { say('Gemma ready ✓ (model app mein saved hai)', 'ok'); }, function (e) { say(e && e.message ? e.message : 'Gemma load nahi hua.', 'bad'); }).then(function () { lock(false); }); }
+    function gate(b) { ['msaiPick', 'msaiPickW'].forEach(function (id) { var e = $(id); if (e) e.disabled = b; }); }
+    var ram = 0, states = {};
+    function mb(n) { return Math.round(n / 1048576); }
+    function fits(m) { return !ram || ram >= m.ram * 1024 * 0.8; }
+    function render() {
+      var L = $('msaiList'); if (!L) return; L.innerHTML = '';
+      var best = ''; MODELS.forEach(function (m) { if (ram && fits(m)) best = m.id; });
+      $('msaiRam').textContent = ram ? 'Aapke phone mein ~' + Math.round(ram / 1024) + ' GB RAM hai.' + (best ? ' Aapke liye best: ' + modelOf(best).name + '.' : '') : '';
+      MODELS.forEach(function (m) {
+        var st = states[m.id] || {}, row = document.createElement('div'), use = st.hasModel && activeId() === m.id;
+        row.className = 'mrow' + (use ? ' act' : '');
+        row.innerHTML = '<div class="mt"><b>' + m.name + '</b><span>' + m.size + '</span><em class="' + (fits(m) ? 'ok' : '') + '">' + m.ram + ' GB RAM' + (m.id === best ? ' ✓' : '') + '</em></div><p>' + m.note + (fits(m) ? '' : ' (Aapke phone ke liye bhaari ho sakta hai.)') + '</p><div class="row"></div>';
+        function btn(t, cls, fn) { var x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.className = cls; x.onclick = fn; row.lastChild.appendChild(x); return x; }
+        if (dlBusy === m.id) btn('Pause', '', function () { G.cancelDownload(); });
+        else if (!st.hasModel) { var d = btn(st.partial > 0 ? '⬇ Resume (' + mb(st.partial) + ' MB ho chuka)' : '⬇ Download', 'go', function () { download(m); }); d.disabled = !!dlBusy || !isApp; }
+        else {
+          if (use) btn('In use ✓', '', function () {}).disabled = true;
+          else btn('Use this', 'go', function () { setActive(m.id); load(m); });
+          btn('Delete', '', function () { if (confirm(m.name + ' delete karna hai?')) G.deleteModel({ id: m.id }).then(function () { Gemma._nativeLoaded = false; say(m.name + ' delete ho gaya.'); refresh(); }); });
+        }
+        L.appendChild(row);
+      });
+    }
+    function refresh() {
+      if (!isApp) return render();
+      return Promise.all(MODELS.map(function (m) { return G.status({ id: m.id }).then(function (x) { states[m.id] = x || {}; }, function () {}); })).then(render);
+    }
+    function load(m) {
+      say(m.name + ' load ho raha hai…'); gate(true);
+      Gemma.ensure().then(function () { say(m.name + ' ready ✓', 'ok'); }, function (e) { say((e && e.message) || 'Load nahi hua.', 'bad'); }).then(function () { gate(false); refresh(); });
+    }
+    function bar(pct, text) { var d = $('msaiDl'); if (!d) return; d.hidden = false; d.querySelector('i').style.width = pct + '%'; d.querySelector('small').textContent = text; }
+    async function download(m) {
+      if (dlBusy) return;
+      if (m.gated && !HF_BUILTIN) return say('Is build mein Hugging Face token nahi hai. GitHub repo mein HF_TOKEN secret daalkar APK dobara build karo.', 'bad');
+      dlBusy = m.id; render(); gate(true); say(m.name + ' download ho raha hai. App khuli rakho.');
+      var h = null;
+      try {
+        h = await G.addListener('dlProgress', function (e) { bar(e.pct, m.name + ' · ' + e.pct + '% · ' + mb(e.done) + ' / ' + mb(e.total) + ' MB'); });
+        await G.download({ url: m.url, token: m.gated ? HF_BUILTIN : '', id: m.id });
+        setActive(m.id); dlBusy = null; load(m);
+      } catch (e) {
+        var t = String((e && e.message) || e);
+        say(/cancel/i.test(t) ? 'Download ruk gaya. "Resume" se aage badhega.' :
+          /auth_40/.test(t) ? 'Token galat hai ya license accept nahi hua: huggingface.co/' + m.repo :
+          /space/i.test(t) ? 'Phone mein jagah kam hai (' + m.size + ' chahiye).' : 'Download fail: ' + t.slice(0, 80) + '. Dobara dabao.', 'bad');
+      }
+      if (h && h.remove) h.remove();
+      dlBusy = null; gate(false); var d = $('msaiDl'); if (d) d.hidden = true; refresh();
+    }
     if (isApp) {
-      $('msaiPick').onclick = function () { say('File copy ho rahi hai… 0%'); guard(function () { return Gemma.pick(function (p) { say('Model app mein copy ho raha hai… ' + p + '% (sirf ek baar)'); }).then(function () { say('Gemma load ho raha hai…'); }); }); };
-      $('msaiLoad').onclick = function () { say('Gemma load ho raha hai… (kuch seconds)'); guard(function () { return Gemma.loadSaved(); }); };
+      render();
+      if (G.ramInfo) G.ramInfo().then(function (r) { ram = (r && r.totalMb) || 0; render(); }, function () {});
+      refresh();
+      $('msaiPick').onclick = function () { say('File copy ho rahi hai… 0%'); gate(true);
+        Gemma.pick(function (p) { say('Model copy ho raha hai… ' + p + '%'); }).then(function () { say('Model ready ✓', 'ok'); }, function (e) { say((e && e.message) || 'Load nahi hua.', 'bad'); }).then(function () { gate(false); refresh(); }); };
     } else {
+      render();
       $('msaiPickW').onclick = function () { $('msaiFile').click(); };
-      $('msaiFile').onchange = function () { var f = this.files && this.files[0]; if (f) { say('Gemma load ho raha hai… (thoda time lagega)'); guard(function () { return Gemma.loadWeb(f); }); } };
-      $('msaiLoadW').onclick = function () { say('Gemma load ho raha hai…'); guard(function () { return Gemma.loadWeb('models/gemma3-1b-it-int4.task'); }); };
+      $('msaiFile').onchange = function () { var f = this.files && this.files[0]; if (f) { say('Load ho raha hai…'); Gemma.loadWeb(f).then(function () { say('Model ready ✓', 'ok'); }, function (e) { say((e && e.message) || 'Load nahi hua.', 'bad'); }); } };
     }
   }
 
@@ -557,7 +626,7 @@
     md: md, fixMath: fixMath, renderTex: renderTex, tex: tex,
     Gemma: Gemma, run: run, engineInfo: engineInfo, friendly: friendly, isKeyErr: isKeyErr,
     thinkPlan: thinkPlan, RULES: RULES, imageFromFile: imageFromFile, imageFromCanvas: imageFromCanvas,
-    statusInfo: statusInfo, openSettings: openSettings,
+    statusInfo: statusInfo, openSettings: openSettings, downloaded: downloaded, activeId: activeId, setActive: setActive,
     hasKatex: function () { return !!(W.katex && W.katex.renderToString); }
   };
 })();
