@@ -38,19 +38,25 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Add on-device Gemma plugin
+      - name: Add native plugins (updater + on-device Gemma)
         run: |
-          if [ -f native/GemmaPlugin.java ] && [ -f native/MainActivity.java ]; then
-            D=android/app/src/main/java/com/ms/testseries
-            mkdir -p "$D"
-            cp "$D/MainActivity.java" MainActivity.orig 2>/dev/null || true
-            cp native/GemmaPlugin.java native/MainActivity.java "$D/"
-            sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.mediapipe:tasks-genai:0.10.+"/' android/app/build.gradle
-            sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 26/' android/variables.gradle
-            echo "Gemma plugin added"
-          else
-            echo "::warning::native/GemmaPlugin.java ya MainActivity.java nahi mili - offline Gemma plugin skip"
-          fi
+          D=android/app/src/main/java/com/ms/testseries
+          mkdir -p "$D"
+          cp native/*.java "$D/"
+          sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.mediapipe:tasks-genai:0.10.+"\n    implementation "androidx.work:work-runtime:2.9.1"/' android/app/build.gradle
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 26/' android/variables.gradle
+          # every build gets a higher version number, so it installs over the old one
+          sed -i -E 's/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "1.${{ github.run_number }}"/' android/app/build.gradle
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q POST_NOTIFICATIONS "$M" || sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application#' "$M"
+          FP=android/app/src/main/res/xml/file_paths.xml
+          grep -q "cache-path" "$FP" || sed -i 's#</paths>#    <cache-path name="mst_updates" path="." />\n</paths>#' "$FP"
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="update_build">%s</string>\n    <string name="update_repo">%s</string>\n</resources>\n' "${{ github.run_number }}" "${{ github.repository }}" > android/app/src/main/res/values/update_info.xml
+
+      - name: Use fixed signing key (updates install only if the key never changes)
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
 
       - name: More memory for Gradle (big mock tests)
         run: echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> android/gradle.properties
@@ -70,6 +76,9 @@ jobs:
               os.makedirs(p, exist_ok=True)
               a = full.resize((s, s), Image.LANCZOS)
               a.save(f'{p}/ic_launcher.png')
+              a = Image.new('RGBA', (s, s), (1, 8, 46, 255))
+              i = full.resize((int(s * .8), int(s * .8)), Image.LANCZOS)
+              a.paste(i, ((s - i.width) // 2, (s - i.height) // 2), i)
               m = Image.new('L', (s * 4, s * 4), 0)
               ImageDraw.Draw(m).ellipse((0, 0, s * 4 - 1, s * 4 - 1), fill=255)
               r = a.copy()
@@ -77,7 +86,7 @@ jobs:
               r.save(f'{p}/ic_launcher_round.png')
               fg.resize((f, f), Image.LANCZOS).save(f'{p}/ic_launcher_foreground.png')
           os.makedirs(f'{res}/values', exist_ok=True)
-          open(f'{res}/values/ic_launcher_background.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#5A3DE0</color>\n</resources>\n')
+          open(f'{res}/values/ic_launcher_background.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#01082E</color>\n</resources>\n')
           print('icons written')
           PY
 
@@ -89,7 +98,7 @@ jobs:
             echo "::warning::Gemma plugin ke saath build fail hua - plugin ke bina dobara build kar raha hoon"
             D=app/src/main/java/com/ms/testseries
             rm -f "$D/GemmaPlugin.java"
-            if [ -f ../MainActivity.orig ]; then cp ../MainActivity.orig "$D/MainActivity.java"; fi
+            sed -i '/GemmaPlugin/d' "$D/MainActivity.java"
             sed -i '/tasks-genai/d' app/build.gradle
             ./gradlew assembleDebug --no-daemon
           fi

@@ -13,6 +13,9 @@ Papers, solutions aur mock tests APK ke andar bundle hote hain, isliye bina inte
   - PDF viewer mein page ki photo Gemini ko jaati hai (diagram / options samajhne ke liye). Photo bhejne ka option home chat mein bhi hai.
 - Mock test submit karte hi result **Test Records** mein save: score, subject-wise marks, har question ka jawab, time.
 
+- Home par **NEET 2027 (2 May 2027)** ka din-countdown, aur app kholte hi 4 second ka animation (tap karke skip).
+- **Auto update:** naya build release hote hi app mein "Update Available" popup aata hai. Signing key `debug.keystore` ko kabhi mat badlo, warna update install nahi hoga.
+
 ## files/ folder ke naam (build script yahi pehchanti hai)
 
 | File | Naam |

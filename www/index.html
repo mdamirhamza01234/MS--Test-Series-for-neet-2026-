@@ -6,13 +6,15 @@
 <title>MS Test Series</title>
 <link rel="stylesheet" href="libs/katex/katex.min.css">
 <style>
+  @font-face{font-family:Montserrat; src:url(libs/fonts/Montserrat.ttf); font-weight:100 900; font-style:normal;}
+  @font-face{font-family:Montserrat; src:url(libs/fonts/Montserrat-Italic.ttf); font-weight:100 900; font-style:italic;}
   :root{
-    --bg-a:#0A0F1E; --bg-b:#141B33;
+    --bg-a:#020924; --bg-b:#071649;
     --card:rgba(255,255,255,0.045); --card-line:rgba(255,255,255,0.09); --card-hover:rgba(255,255,255,0.07);
     --ink:#F4F6FB; --ink-soft:#8D97B8; --ink-faint:#5C6684; --line:rgba(255,255,255,0.12); --soft:#8D97B8;
-    --violet:#7C5CFA; --violet-b:#5A3DE0;
+    --violet:#2F8BFF; --violet-b:#1550C8;
     --cyan:#22C7D8; --cyan-b:#0FA0AE;
-    --amber:#FFB13D; --amber-b:#F2871A;
+    --amber:#FFC93C; --amber-b:#E09200;
     --green:#3DDC91; --red:#FF6B6B;
     --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   }
@@ -22,9 +24,9 @@
   body{
     min-height:100vh;
     background:
-      radial-gradient(1000px 460px at 88% -8%, rgba(124,92,250,0.22), transparent 60%),
+      radial-gradient(1000px 460px at 88% -8%, rgba(47,139,255,0.22), transparent 60%),
       radial-gradient(720px 400px at 4% 4%, rgba(34,199,216,0.14), transparent 55%),
-      linear-gradient(180deg, var(--bg-a), var(--bg-b) 60%, #0C1122 100%);
+      linear-gradient(180deg, var(--bg-a), var(--bg-b) 60%, #020924 100%);
     background-attachment:fixed;
     font-family:var(--sans); color:var(--ink);
     -webkit-font-smoothing:antialiased;
@@ -118,7 +120,7 @@
   }
   .btn:active{transform:scale(.97); filter:brightness(1.06);}
   .btn svg{width:24px; height:24px; flex:none;}
-  .btn-paper{background:linear-gradient(135deg, var(--violet), var(--violet-b)); color:#fff; box-shadow:0 10px 22px -12px rgba(124,92,250,0.55);}
+  .btn-paper{background:linear-gradient(135deg, var(--violet), var(--violet-b)); color:#fff; box-shadow:0 10px 22px -12px rgba(47,139,255,0.55);}
   .btn-key{background:linear-gradient(135deg, var(--cyan), var(--cyan-b)); color:#052226; box-shadow:0 10px 22px -12px rgba(34,199,216,0.5);}
   .btn-mock{background:linear-gradient(135deg, var(--amber), var(--amber-b)); color:#2B1400; box-shadow:0 10px 22px -12px rgba(255,177,61,0.5);}
   .btn.off{opacity:.35; pointer-events:none;}
@@ -134,7 +136,7 @@
   .scrim.show{opacity:1; pointer-events:auto;}
   .drawer{
     position:fixed; top:0; bottom:0; left:0; width:min(80vw, 300px); z-index:50;
-    background:linear-gradient(180deg,#121A35,#0C1226);
+    background:linear-gradient(180deg,#0A1A52,#030C2E);
     border-right:1px solid var(--card-line);
     transform:translateX(-102%); transition:transform .25s ease;
     display:flex; flex-direction:column; padding:calc(22px + env(safe-area-inset-top)) 14px 18px;
@@ -149,7 +151,7 @@
     padding:13px 12px; border-radius:12px; cursor:pointer; margin-bottom:4px;
   }
   .nav-item svg{width:20px; height:20px; flex:none;}
-  .nav-item.active{background:rgba(124,92,250,0.16); color:var(--ink);}
+  .nav-item.active{background:rgba(47,139,255,0.16); color:var(--ink);}
   .nav-item .count{
     margin-left:auto; min-width:24px; padding:2px 8px; text-align:center; border-radius:999px;
     font-size:12px; font-weight:700; background:rgba(255,255,255,0.1); color:var(--ink);
@@ -190,13 +192,13 @@
   /* ---------- detail sheet ---------- */
   .sheet{
     position:fixed; inset:0; z-index:60; overflow-y:auto; -webkit-overflow-scrolling:touch;
-    background:linear-gradient(180deg, var(--bg-a), var(--bg-b) 60%, #0C1122 100%);
+    background:linear-gradient(180deg, var(--bg-a), var(--bg-b) 60%, #020924 100%);
     transform:translateY(100%); transition:transform .28s ease;
   }
   .sheet.open{transform:translateY(0);}
   .sheet-bar{
     position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:12px;
-    padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:rgba(10,15,30,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--card-line);
+    padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:rgba(2,9,36,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--card-line);
   }
   .sheet-bar button{width:38px; height:38px; border-radius:11px; border:1px solid var(--card-line); background:var(--card); color:var(--ink); font-size:20px; cursor:pointer; flex:none;}
   .sheet-bar b{font-size:14.5px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
@@ -224,7 +226,7 @@
   .legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px;}
   .pills{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
   .pill{border:1px solid var(--card-line); background:var(--card); color:var(--ink-soft); font-size:13px; font-weight:600; padding:8px 14px; border-radius:999px; cursor:pointer;}
-  .pill.on{background:rgba(124,92,250,0.2); border-color:rgba(124,92,250,0.5); color:var(--ink);}
+  .pill.on{background:rgba(47,139,255,0.2); border-color:rgba(47,139,255,0.5); color:var(--ink);}
   .qrow{display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid var(--card-line); font-size:14px;}
   .qrow .qn{font-weight:700; min-width:50px;}
   .qrow .qs{color:var(--ink-faint); font-size:12px; flex:1;}
@@ -235,8 +237,8 @@
   .danger{display:block; width:100%; margin-top:30px; padding:13px; border-radius:13px; cursor:pointer; background:none; color:var(--red); border:1px solid rgba(255,107,107,0.35); font-size:14px; font-weight:600;}
 
   /* ---------- Ask AI ---------- */
-  .aiview{position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; background:linear-gradient(180deg, var(--bg-a), var(--bg-b) 60%, #0C1122 100%);}
-  .ai-bar{flex:none; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top)) 14px 12px; border-bottom:1px solid var(--card-line); background:rgba(10,15,30,.92);}
+  .aiview{position:fixed; inset:0; z-index:30; display:flex; flex-direction:column; background:linear-gradient(180deg, var(--bg-a), var(--bg-b) 60%, #020924 100%);}
+  .ai-bar{flex:none; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top)) 14px 12px; border-bottom:1px solid var(--card-line); background:rgba(2,9,36,.92);}
   .ib{width:40px; height:40px; border-radius:12px; border:1px solid var(--card-line); background:var(--card); color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; flex:none;}
   .ib svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
   .ai-ttl{flex:1; min-width:0;}
@@ -256,7 +258,7 @@
   .dots i{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--ink-soft); margin-right:4px; animation:blink 1.2s infinite ease-in-out;}
   .dots i:nth-child(2){animation-delay:.2s;} .dots i:nth-child(3){animation-delay:.4s;}
   @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-  .composer{flex:none; max-width:760px; width:100%; margin:0 auto; padding:8px 12px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--card-line); background:rgba(10,15,30,.92);}
+  .composer{flex:none; max-width:760px; width:100%; margin:0 auto; padding:8px 12px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--card-line); background:rgba(2,9,36,.92);}
   #aiPrev{display:flex; align-items:center; gap:10px; padding:6px 4px 10px; font-size:12.5px; color:var(--ink-soft);}
   #aiPrev img{width:54px; height:54px; object-fit:cover; border-radius:10px;} #aiPrev span{flex:1;}
   #aiPrev button{border:none; background:rgba(255,255,255,.1); border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:14px;}
@@ -268,17 +270,40 @@
   .toast{position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); opacity:0; z-index:3000000000; background:#0F1530; border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:10px 18px; font-size:13.5px; font-weight:600; pointer-events:none; transition:all .22s ease; white-space:nowrap;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
+  /* ---------- logo, countdown, intro ---------- */
+  .brand-mark{background:url(logo.png) center/cover; width:38px; height:38px; box-shadow:0 0 0 1px rgba(255,201,60,.5);}
+  header.hero-h{padding-top:20px;}
+  .countdown{
+    position:relative; overflow:hidden; display:flex; align-items:center; gap:16px; margin-bottom:22px; padding:18px;
+    border-radius:22px; border:1px solid rgba(255,201,60,.55);
+    background:linear-gradient(135deg,#0d2a86,#071649 60%,#2a1650);
+    box-shadow:0 18px 34px -20px rgba(47,139,255,.9), inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .countdown img{width:72px; height:72px; border-radius:18px; flex:none;}
+  .countdown b{display:block; white-space:nowrap; font:italic 900 clamp(24px,7.6vw,34px)/1.15 Montserrat,var(--sans); color:#FFD45C; letter-spacing:-.01em;}
+  .countdown span{display:block; margin-top:6px; font-size:13px; font-weight:600; color:#DCE6FF;}
+  .idx{background:linear-gradient(135deg,#FFE27A,#E09200); color:#07103C;}
+  h1.display{font-family:Montserrat,var(--sans); font-style:italic; font-size:clamp(28px,6.5vw,40px);}
+  h1.display .grad{background-image:linear-gradient(100deg,#FFE9A0,#FFB400);}
+  .card{border-color:rgba(120,170,255,.18); background:linear-gradient(160deg,rgba(47,139,255,.11),rgba(255,255,255,.03));}
+  #intro{position:fixed; inset:0; z-index:2500000000; background:#01082e; transition:opacity .35s ease;}
+  #intro canvas{width:100%; height:100%; object-fit:contain; display:block;}
+  #intro.out{opacity:0; pointer-events:none;}
+
   @media (prefers-reduced-motion: reduce){ .card{animation:none; opacity:1; transform:none;} .card.pending{opacity:.62;} .drawer,.sheet,.scrim{transition:none;} }
 </style>
 </head>
 <body>
+
+<div id="intro"><canvas id="c" width="1080" height="2400"></canvas></div>
+<script src="intro.js"></script>
 
 <div class="topbar">
   <div class="left">
     <button class="menu-btn" id="menuBtn" aria-label="Open menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
     </button>
-    <div class="brand"><div class="brand-mark">MS</div><span>MS Test Series</span></div>
+    <div class="brand"><div class="brand-mark"></div><span>MS Test Series</span></div>
   </div>
   <div class="right">
     <div class="live-dot"><i></i> Offline ready</div>
@@ -289,6 +314,11 @@
 <!-- ============ HOME ============ -->
 <div id="homeView">
   <header class="hero-h">
+    <div class="countdown">
+      <img src="logo.png" alt="Milestone Test Series logo">
+      <div><b id="cdDays">&nbsp;</b><span>NEET 2027 &middot; Sunday, 2 May 2027</span></div>
+    </div>
+
     <span class="kicker">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3L21 9l-5 4.6L17.3 21 12 17.6 6.7 21 8 13.6 3 9l6.1-.7z"/></svg>
       KPM Milestone &middot; NEET Dropper
@@ -296,7 +326,7 @@
     <h1 class="display">Practice like it's<br><span class="grad">exam day.</span></h1>
     <p class="lede">Milestone tests &mdash; each with a question paper, solutions, and a live mock test, all saved inside the app. Stuck anywhere? Ask the AI.</p>
 
-    <div class="metric-row">
+    <div class="metric-row fit">
       <div class="metric"><b id="cPaper">0</b><span>Question papers</span></div>
       <div class="metric"><b id="cKey">0</b><span>Solutions</span></div>
       <div class="metric"><b id="cMock">0</b><span>Mock tests</span></div>
@@ -350,7 +380,7 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="d-head">
-    <div class="brand-mark">MS</div>
+    <div class="brand-mark"></div>
     <div><b>MS Test Series</b><small>KPM Milestone &middot; NEET</small></div>
   </div>
   <button class="nav-item" data-go="home">
@@ -383,6 +413,18 @@
 <script src="libs/katex/katex.min.js"></script>
 <script src="libs/katex/mhchem.min.js"></script>
 <script src="ai-core.js"></script>
+<script>
+/* NEET countdown: counts calendar days, refreshes when the app comes back to the front */
+(function(){
+  function tick(){
+    var n=new Date();
+    var d=Math.round((Date.UTC(2027,4,2)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+    document.getElementById('cdDays').textContent = d>1 ? d+' Days Left' : d===1 ? '1 Day Left' : d===0 ? 'Exam Day!' : 'Exam Completed';
+  }
+  tick(); setInterval(tick,60000);
+  document.addEventListener('visibilitychange',tick);
+})();
+</script>
 <script>
 const iconPaper = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>';
 const iconKey  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
@@ -737,5 +779,6 @@ fetch('files/manifest.json')
   .then(m => { manifest = m || {}; buildSets(); });
 renderRecords();
 </script>
+<script src="update.js"></script>
 </body>
 </html>
