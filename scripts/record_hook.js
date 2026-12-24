@@ -78,6 +78,7 @@
   // Back button: ask before leaving a running test
   try { history.pushState({ mst: 1 }, ''); } catch (e) {}
   window.addEventListener('popstate', function () {
+    if (window.__qaiClose && window.__qaiClose()) return;
     if (started && !saved) {
       if (!confirm('Leave the test? Your progress will be lost.')) {
         try { history.pushState({ mst: 1 }, ''); } catch (e) {}
@@ -86,4 +87,11 @@
     }
     history.back();
   });
+})();
+
+/* Ask AI on the Solutions screen */
+(function () {
+  var s = document.createElement('script');
+  s.src = '../mock-ai.js';
+  document.body.appendChild(s);
 })();

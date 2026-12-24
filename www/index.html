@@ -290,6 +290,27 @@
   #intro canvas{width:100%; height:100%; object-fit:contain; display:block;}
   #intro.out{opacity:0; pointer-events:none;}
 
+  .lede.quote{white-space:pre-line; font-size:16px; line-height:1.7; font-style:italic; color:#DCE6FF; border-left:3px solid #FFC93C; padding:4px 0 4px 14px; margin-bottom:12px;}
+  .lede.quote small{display:block; margin-top:8px; font-style:normal; font-size:13px; font-weight:700; color:#FFC93C;}
+  .syl-btn{margin-left:auto; width:38px; height:38px; flex:none; border-radius:11px; border:1px solid var(--card-line); background:var(--card); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;}
+  .syl-btn svg{width:20px; height:20px; fill:none; stroke:#FFD45C; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s;}
+  .syl-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+  .syl{margin:-4px 0 16px; padding:12px 14px; border-radius:14px; background:rgba(2,9,36,.55); border:1px solid rgba(255,201,60,.28);}
+  .syl h4{margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:#FFD45C;}
+  .syl div{padding:7px 0; border-top:1px solid var(--card-line); font-size:14px; line-height:1.6;}
+  .syl h4 + div{border-top:0;}
+  .syl b{display:block; font-size:12px; color:#7FB6FF;}
+  .aifab{position:fixed; right:18px; bottom:calc(22px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); z-index:25; width:62px; height:62px; border:0; border-radius:50%; padding:0; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; background:linear-gradient(120deg,#8b5cf6,#2F8BFF,#22C7D8,#ec4899,#8b5cf6); background-size:300% 300%;
+    animation:aiflow 4s ease infinite, aifloat 3s ease-in-out infinite, aiglow 2s ease-in-out infinite;}
+  .aifab svg{width:28px; height:28px; fill:none; stroke:#fff; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;}
+  @keyframes aiflow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  @keyframes aifloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes aiglow{0%,100%{box-shadow:0 0 14px 2px rgba(47,139,255,.65),0 0 0 0 rgba(139,92,246,.5)}50%{box-shadow:0 0 28px 8px rgba(139,92,246,.8),0 0 0 10px rgba(139,92,246,0)}}
+  footer{padding-bottom:110px;}
+  /* keeps scrolled content from showing behind the phone's status bar */
+  body::before{content:""; position:fixed; top:0; left:0; right:0; height:var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); background:#020924; z-index:35;}
+
   @media (prefers-reduced-motion: reduce){ .card{animation:none; opacity:1; transform:none;} .card.pending{opacity:.62;} .drawer,.sheet,.scrim{transition:none;} }
 </style>
 </head>
@@ -324,22 +345,10 @@
       KPM Milestone &middot; NEET Dropper
     </span>
     <h1 class="display">Practice like it's<br><span class="grad">exam day.</span></h1>
-    <p class="lede">Milestone tests &mdash; each with a question paper, solutions, and a live mock test, all saved inside the app. Stuck anywhere? Ask the AI.</p>
-
-    <div class="metric-row fit">
-      <div class="metric"><b id="cPaper">0</b><span>Question papers</span></div>
-      <div class="metric"><b id="cKey">0</b><span>Solutions</span></div>
-      <div class="metric"><b id="cMock">0</b><span>Mock tests</span></div>
-    </div>
-
-    <div class="search-shell">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="searchBox" type="text" placeholder="Search a test, e.g. 'MS 4'">
-    </div>
+    <p class="lede quote" id="dailyQuote"></p>
   </header>
 
   <main id="cardArea"></main>
-  <div class="empty-state" id="emptyState">No test matches that search.</div>
 
   <div class="author-line">Author: <b>Md Amir Hamza</b></div>
   <footer>Everything is stored in the app &mdash; no internet needed.</footer>
@@ -408,6 +417,8 @@
   <div class="sheet-body" id="sheetBody"></div>
 </div>
 
+<button type="button" class="aifab" id="aiFab" aria-label="Ask AI"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></button>
+
 <div class="toast" id="toast"></div>
 
 <script src="libs/katex/katex.min.js"></script>
@@ -434,7 +445,7 @@ const KEY = 'mst_records';
 const TOTAL_TESTS = 16;                       // tests 1..16 always show on the home page
 /* dates written on the question papers (leave a test out to show no date) */
 const META = {
-  1:'15 Jun 2025', 2:'29 Jun 2025', 3:'13 Jul 2025', 4:'27 Jul 2025', 5:'24 Aug 2025', 6:'07 Sep 2025',
+  1:'15 Jun 2025', 2:'29 Jun 2025', 3:'13 Jul 2025', 4:'27 Jul 2025', 5:'24 Aug 2025', 6:'07 Sep 2025', 7:'21 Sep 2025',
   8:'12 Oct 2025', 9:'09 Nov 2025', 10:'23 Nov 2025', 11:'14 Dec 2025', 12:'28 Dec 2025', 13:'11 Jan 2026', 16:'01 Mar 2026'
 };
 const $ = id => document.getElementById(id);
@@ -476,6 +487,8 @@ function openHref(path, title){
 function btn(cls, icon, label, path, title){
   return '<a class="btn ' + cls + (path ? '' : ' off') + '" href="' + openHref(path, title) + '" aria-label="' + label + '" title="' + label + '">' + icon + '</a>';
 }
+/* syllabus as printed on page 1 of each question paper */
+const SYL = {"1": [["Physics", "इकाई और मापन, गणितीय उपकरण"], ["Chemistry", "कार्बनिक रसायन और IUPAC नामकरण"], ["Botany", "कोशिका: जीवन की इकाई"], ["Zoology", "प्राणियों में संरचनात्मक संगठन"]], "2": [["Physics", "सरल रेखा में गति, समतल में गति"], ["Chemistry", "रसायन विज्ञान की कुछ मूल अवधारणाएँ, कार्बनिक रसायन: समावयवता"], ["Botany", "कोशिका चक्र और कोशिका विभाजन (भाग पाठ्यक्रम)"], ["Zoology", "मेंढक और कॉकरोच, जैव अणु (भाग पाठ्यक्रम)"]], "3": [["Physics", "न्यूटन के गति के नियम"], ["Chemistry", "रेडॉक्स अभिक्रियाएँ"], ["Biology", "कोशिका चक्र एवं कोशिका विभाजन, जैव अणु"]], "4": [["Physics", "द्रव्यमान केंद्र एवं कणों के निकाय, कार्य, ऊर्जा और शक्ति"], ["Chemistry", "परमाणु संरचना, सामान्य कार्बनिक रसायन"], ["Biology", "वंशागति तथा विविधता के सिद्धांत, श्वसन एवं गैसों का विनिमय"]], "5": [["Physics", "घूर्णी गति"], ["Chemistry", "हाइड्रोकार्बन"], ["Biology", "वंशागति के आण्विक आधार (भाग), शरीर द्रव तथा परिसंचरण"]], "6": [["Physics", "गुरुत्वाकर्षण"], ["Chemistry", "विलयन"], ["Biology", "वंशागति के आण्विक आधार, उत्सर्जी उत्पाद एवं उनका निष्कासन"]], "7": [["Physics", "ठोसों के यांत्रिक गुण, तरलों के यांत्रिक गुण"], ["Chemistry", "हैलोएल्केन तथा हैलोएरीन, ऊष्मागतिकी"], ["Biology", "वंशागति के आण्विक आधार, जीव जगत, शरीर द्रव तथा परिसंचरण, उत्सर्जी उत्पाद एवं उनका निष्कासन"]], "8": [["Physics", "मात्रक तथा मापन, गणितीय उपकरण, सरल रेखा में गति, समतल में गति, न्यूटन के गति के नियम, कार्य, ऊर्जा तथा शक्ति, द्रव्यमान केंद्र तथा कणों का निकाय, घूर्णी गति, गुरुत्वाकर्षण, ठोसों के यांत्रिक गुण, तरलों के यांत्रिक गुण, द्रव्य के तापीय गुण"], ["Chemistry", "कार्बनिक रसायन और IUPAC नामकरण, रसायन विज्ञान की कुछ मूल अवधारणाएँ, समावयवता, रेडॉक्स अभिक्रिया, परमाणु संरचना, सामान्य कार्बनिक रसायन, हाइड्रोकार्बन, विलयन, हैलोएल्केन तथा हैलोएरीन, ऊष्मागतिकी"], ["Biology", "कोशिका: जीवन की इकाई, कोशिका चक्र तथा कोशिका विभाजन, वंशागति तथा विविधता के सिद्धांत, वंशागति के आण्विक आधार, जीव जगत, प्राणियों में संरचनात्मक संगठन (केवल ऊतक), मेंढक एवं कॉकरोच (तिलचट्टा), जैव अणु, श्वसन तथा गैसों का विनिमय, शरीर द्रव तथा परिसंचरण, उत्सर्जी उत्पाद एवं उनका निष्कासन, गमन एवं संचलन"]], "9": [["Physics", "द्रव्य के तापीय गुण, अणुगति सिद्धांत, ऊष्मागतिकी, दोलन"], ["Chemistry", "ऐल्कोहॉल, फीनॉल एवं ईथर, ऐल्डिहाइड, कीटोन एवं कार्बोक्सिलिक अम्ल, साम्यावस्था"], ["Biology", "जीव जगत का वर्गीकरण, मानव कल्याण में सूक्ष्मजीव, वनस्पति जगत (शैवाल तक), गमन एवं संचलन, तंत्रिकीय नियंत्रण एवं समन्वय"]], "10": [["Physics", "तरंगें, वैद्युत आवेश तथा क्षेत्र"], ["Chemistry", "ऐमीन, जैव अणु"], ["Biology", "वनस्पति जगत, पुष्पी पादपों की आकारिकी (पत्ती तक), रासायनिक समन्वय तथा एकीकरण"]], "11": [["Physics", "स्थिरवैद्युत विभव तथा धारिता"], ["Chemistry", "कार्बनिक यौगिकों का शोधन एवं विश्लेषण, वैद्युतरसायन"], ["Biology", "पुष्पी पादपों की आकारिकी, प्राणि जगत"]], "12": [["Physics", "विद्युत धारा"], ["Chemistry", "रासायनिक बलगतिकी"], ["Biology", "पुष्पी पादपों की शारीरिकी, मानव जनन"]], "13": [["Physics", "गतिमान आवेश और चुंबकत्व, चुंबकत्व एवं द्रव्य"], ["Chemistry", "तत्वों का वर्गीकरण एवं गुणधर्मों में आवर्तिता"], ["Biology", "पुष्पी पादपों में लैंगिक जनन, जनन स्वास्थ्य"]], "16": [["Physics", "तरंग प्रकाशिकी, विकिरण तथा द्रव्य की द्वैत प्रकृति, परमाणु"], ["Chemistry", "उपसहसंयोजन यौगिक, p-ब्लॉक तत्व"], ["Botany", "जीव और समष्टियाँ"], ["Zoology", "जैव प्रौद्योगिकी: सिद्धांत एवं प्रक्रम"]]};
 function cardHTML(s, i){
   const m = manifest[String(s.n)] || {};
   const t = testName(s.n);
@@ -495,7 +508,9 @@ function cardHTML(s, i){
         <h3>${t}</h3>
         <p>${sub}</p>
       </div>
+      ${SYL[s.n] ? '<button type="button" class="syl-btn" data-n="' + s.n + '" aria-expanded="' + openSyl.has(s.n) + '" aria-label="Show syllabus"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>' : ''}
     </div>
+    ${SYL[s.n] ? '<div class="syl"' + (openSyl.has(s.n) ? '' : ' hidden') + '><h4>Test Syllabus</h4>' + SYL[s.n].map(x => '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('') + '</div>' : ''}
     ${best}
     <div class="btn-row">
       ${btn('btn-paper', iconPaper, 'Question Paper', m.paper, t + ' - Question Paper')}
@@ -504,20 +519,18 @@ function cardHTML(s, i){
     </div>
   </div>`;
 }
-function matches(s, q){
-  const n = String(s.n), p = pad2(s.n);
-  if(/^\d+$/.test(q)) return n === q || p === q;            // "4" or "04" -> only test 4
-  return ('ms test ' + p).includes(q) || ('ms ' + n).includes(q) || (META[s.n] || '').toLowerCase().includes(q);
-}
+const openSyl = new Set();
+$('cardArea').addEventListener('click', e => {
+  const b = e.target.closest('.syl-btn'); if(!b) return;
+  const n = Number(b.dataset.n), open = !openSyl.has(n);
+  if(open) openSyl.add(n); else openSyl.delete(n);
+  b.setAttribute('aria-expanded', open);
+  b.closest('.card').querySelector('.syl').hidden = !open;
+});
 function renderCards(list){
   $('cardArea').innerHTML = list.map(cardHTML).join('');
-  $('emptyState').classList.toggle('show', list.length === 0);
 }
-$('searchBox').addEventListener('input', () => renderCards(filtered()));
-function filtered(){
-  const q = $('searchBox').value.trim().toLowerCase();
-  return q ? sets.filter(s => matches(s, q)) : sets;
-}
+function filtered(){ return sets; }
 
 /* ---------- records list ---------- */
 function renderRecords(){
@@ -644,6 +657,7 @@ function goView(v){
 }
 document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => goView(b.dataset.go)));
 $('aiTop').addEventListener('click', () => { history.pushState({ v: 'ai' }, '', '#ai'); route(); });
+$('aiFab').addEventListener('click', () => $('aiTop').click());
 $('aiBack').addEventListener('click', () => { if(history.length > 1) history.back(); else goView('home'); });
 
 /* ---------- routing between Home, Ask AI and Test Records ---------- */
@@ -652,6 +666,7 @@ function route(){
   $('homeView').hidden = v !== 'home';
   $('recordsView').hidden = v !== 'records';
   $('aiView').hidden = v !== 'ai';
+  $('aiFab').hidden = v === 'ai';
   document.querySelector('.topbar').hidden = v === 'ai';
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.go === v));
   if(v === 'ai') aiShown();
@@ -767,9 +782,6 @@ function buildSets(){
   Object.keys(manifest).forEach(k => { nums[k] = 1; });
   sets = Object.keys(nums).map(Number).sort((a, b) => a - b).map(n => ({ n }));
   const count = k => Object.keys(manifest).filter(n => manifest[n][k]).length;
-  $('cPaper').textContent = count('paper');
-  $('cKey').textContent = count('key');
-  $('cMock').textContent = count('mock');
   renderAll();
 }
 buildSets();   // show the 16 cards at once, the real links arrive a moment later
@@ -780,5 +792,16 @@ fetch('files/manifest.json')
 renderRecords();
 </script>
 <script src="update.js"></script>
+<script>
+/* a different motivational quote every time the app is opened */
+(function(){
+  var Q=[["मैदान में हारा हुआ इंसान फिर से जीत सकता है, लेकिन मन से हारा हुआ इंसान कभी नहीं जीत सकता।", ""], ["अगर आप कुछ ऐसा पाना चाहते हैं जो आपने पहले कभी नहीं पाया, तो आपको कुछ ऐसा करना होगा जो आपने पहले कभी नहीं किया।", ""], ["लक्ष्य बड़ा है तो संघर्ष भी बड़ा होगा, पर याद रखना जब जीत होगी तो शोर भी उतना ही बड़ा होगा।", ""], ["जीतने का असली मज़ा तब है, जब सब आपके हारने का इंतज़ार कर रहे हों। उठो, लड़ो और साबित करो!", ""], ["किस्मत की लकीरें भी रास्ता बदल देती हैं, जब आपके इरादों में जिद और मेहनत का खून दौड़ता है।", ""], ["आज का संघर्ष कल की सफलता की कहानी लिखेगा; जब लोग आपकी मेहनत पर उंगली उठाएं, तो आप सीधे रिजल्ट से जवाब देना।", ""], ["वक्त से लड़कर जो नसीब बदल दे, इंसान वही जो अपनी तकदीर बदल दे; कल क्या होगा कभी मत सोचो, क्या पता कल वक्त खुद अपनी तस्वीर बदल दे।", ""], ["मेहनत इतनी खामोशी से करो, कि सफलता शोर मचा दे।", ""], ["जब भी थकने लगो तो बस एक बार आँखें बंद करके सोचना कि जब नाम के आगे 'Dr.' लगेगा, तो वो पल कैसा होगा।", ""], ["अगर Physics का न्यूमेरिकल उलझा रहा है, तो पैनिक मत होना। गहरी सांस लो; मुश्किल सवाल सिर्फ आपका हौसला चेक करने आते हैं।", ""], ["हर एक सही सवाल आपको आपके सपनों के मेडिकल कॉलेज (AIIMS, MAMC, KGMU) के गेट के और करीब ले जा रहा है।", ""], ["सिर्फ एक टेस्ट आपकी किस्मत तय नहीं कर सकता, लेकिन इस टेस्ट की एक-एक गलती आपको टॉपर बनाने का दम रखती है।", ""], ["डॉक्टर बनने की राह में थकना मना है; जब भी हिम्मत टूटे, अपने माता-पिता की आँखों में छिपे उस गर्व के आंसुओं को याद कर लेना।", ""], ["नींद से इतना भी प्यार न करो कि आपका लक्ष्य सिर्फ एक ख्वाब बनकर रह जाए; जागते रहो, लड़ते रहो, क्योंकि एप्रन पहनने की खुशी इस नींद से हजार गुना बेहतर होगी।", ""], ["रुकना नहीं है तुम्हें, अभी तो पूरा आसमान बाकी है।", ""], ["ठोकरें गिरा नहीं सकतीं, अगर जीतने की जिद हो।", ""], ["सपना तुम्हारा है, तो इसे पूरा भी तुम ही करोगे।", ""], ["जिद जीतो, इतिहास बदलो।", ""], ["चुपचाप मेहनत, सीधा सिलेक्शन।", ""], ["अबकी बार, medical college पार।", ""], ["ख़ुदी को कर बुलंद इतना कि हर तक़दीर से पहले, ख़ुदा बंदे से ख़ुद पूछे बता तेरी रज़ा क्या है।", "अल्लामा इक़बाल"], ["मन के हारे हार है, मन के जीते जीत।", ""], ["रंज से ख़ूगर हुआ इंसाँ तो मिट जाता है रंज, मुश्किलें मुझ पर पड़ीं इतनी कि आसाँ हो गईं।", "मिर्ज़ा ग़ालिब"], ["उठो, जागो और तब तक मत रुको जब तक लक्ष्य की प्राप्ति न हो जाए।", "स्वामी विवेकानंद"]], i=Math.floor(Math.random()*Q.length), last=-1;
+  try{ last=parseInt(localStorage.getItem('mst_quote_i')||'-1',10); }catch(e){}
+  if(i===last) i=(i+1)%Q.length;
+  try{ localStorage.setItem('mst_quote_i',i); }catch(e){}
+  var el=document.getElementById('dailyQuote'); el.textContent=Q[i][0];
+  if(Q[i][1]){ var a=document.createElement('small'); a.textContent='— '+Q[i][1]; el.appendChild(a); }
+})();
+</script>
 </body>
 </html>
